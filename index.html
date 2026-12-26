@@ -141,6 +141,25 @@
   .lb img{max-width:100%;max-height:86vh;border-radius:14px}
   .lb button{position:absolute;top:16px;right:16px;width:48px;height:48px;border-radius:50%;border:1px solid var(--line2);background:rgba(255,255,255,.1);color:#fff;font-size:22px;cursor:pointer}
   .lb figcaption{position:absolute;bottom:20px;left:20px;right:20px;text-align:center;color:#ddd;font-size:14px}
+
+  /* VINYL */
+  .vinyl-disc{display:block;position:relative;border-radius:50%;flex:none;background:repeating-radial-gradient(circle at 50% 50%,#0a0a0c 0 2px,#1a1a21 2px 4px);box-shadow:0 16px 44px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.07),inset 0 0 42px rgba(0,0,0,.85)}
+  .vinyl-disc::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 24deg,transparent 0deg,rgba(255,255,255,.13) 16deg,transparent 42deg,transparent 178deg,rgba(255,255,255,.07) 198deg,transparent 224deg)}
+  .vinyl-disc::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 50%,transparent 0 30%,rgba(0,0,0,.22) 78%,rgba(0,0,0,.5) 100%)}
+  .vinyl-label{position:absolute;inset:31.5%;border-radius:50%;z-index:1;background:radial-gradient(circle at 36% 30%,#ffc154,var(--amber) 55%,var(--amber2));display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),inset 0 -6px 12px rgba(0,0,0,.18)}
+  .vinyl-label span{font-family:"Archivo Narrow",sans-serif;font-weight:700;letter-spacing:.16em;padding-left:.16em;color:#241503;text-transform:uppercase;line-height:1;text-align:center}
+  .vinyl-hole{position:absolute;left:50%;top:50%;width:6.5%;height:6.5%;transform:translate(-50%,-50%);background:#0b0b0e;border-radius:50%;z-index:2;box-shadow:0 0 0 2px rgba(0,0,0,.35),inset 0 1px 2px rgba(255,255,255,.25)}
+  .hero-vinyl{width:min(58vw,320px);margin:34px 0 0}
+  @media(max-width:640px){.hero-vinyl{margin:34px auto 0}}
+  .hero-vinyl .vinyl-disc{width:100%;aspect-ratio:1;cursor:grab;touch-action:pan-y;will-change:transform}
+  .hero-vinyl .vinyl-disc:active{cursor:grabbing}
+  .hero-vinyl .vinyl-label span{font-size:clamp(14px,4.2vw,19px)}
+  .vinyl-hint{margin:12px 0 0;text-align:center;font-family:"Archivo Narrow",sans-serif;font-size:12px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+  .sec-title{display:flex;align-items:center;gap:16px}
+  .vinyl-mini{width:46px;height:46px;animation:vinylspin 12s linear infinite;box-shadow:0 8px 22px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.07),inset 0 0 18px rgba(0,0,0,.85)}
+  @keyframes vinylspin{to{transform:rotate(360deg)}}
+  html.vinyl-paused .vinyl-mini{animation-play-state:paused}
+  @media(prefers-reduced-motion:reduce){.vinyl-mini{animation:none}}
 </style>
 </head>
 <body>
@@ -174,6 +193,13 @@
         <div class="chip">📍 Bares, festas e eventos</div>
         <div class="chip">🎤 Público cantando junto do início ao fim</div>
       </div>
+      <div class="hero-vinyl">
+        <div class="vinyl-disc" id="heroVinyl" role="img" aria-label="Disco de vinil da banda Dolangue — arraste para girar">
+          <div class="vinyl-label"><span>Dolangue</span></div>
+          <div class="vinyl-hole"></div>
+        </div>
+        <p class="vinyl-hint">Arraste pra girar</p>
+      </div>
     </div>
   </div>
 
@@ -181,8 +207,8 @@
   <div class="wrap show-section" id="show">
     <article class="show-card">
       <div class="show-main">
-        <div class="kicker">Próximo show confirmado</div>
-        <h2>Porks — São José dos Pinhais</h2>
+        <div class="sec-title"><span class="vinyl-disc vinyl-mini" aria-hidden="true"><span class="vinyl-label"></span><span class="vinyl-hole"></span></span><div><div class="kicker">Próximo show confirmado</div>
+        <h2>Porks — São José dos Pinhais</h2></div></div>
         <p>Noite de pop rock na hamburgueria de porco mais conhecida da região. Chega cedo e garante sua mesa.</p>
         <div class="show-facts">
           <div class="fact"><label>Data</label><strong>23 de janeiro de 2027</strong><span>Sábado</span></div>
@@ -210,7 +236,7 @@
   <!-- ABOUT -->
   <section class="block wrap" id="banda">
     <div class="sec-head">
-      <div><div class="kicker">A banda</div><h2>Feita pra tocar junto</h2></div>
+      <div class="sec-title"><span class="vinyl-disc vinyl-mini" aria-hidden="true"><span class="vinyl-label"></span><span class="vinyl-hole"></span></span><div><div class="kicker">A banda</div><h2>Feita pra tocar junto</h2></div></div>
       <p>Dolangue é banda de estrada curta e repertório longo: Curitiba e região metropolitana, de bar intimista a palco aberto.</p>
     </div>
     <div class="about">
@@ -244,7 +270,7 @@
   <!-- GALLERY -->
   <section class="block wrap" id="fotos">
     <div class="sec-head">
-      <div><div class="kicker">Fotos</div><h2>Noite de show</h2></div>
+      <div class="sec-title"><span class="vinyl-disc vinyl-mini" aria-hidden="true"><span class="vinyl-label"></span><span class="vinyl-hole"></span></span><div><div class="kicker">Fotos</div><h2>Noite de show</h2></div></div>
       <p>Fotos de verdade dos shows da Dolangue. Toque numa foto pra ver maior.</p>
     </div>
     <div class="gallery">
@@ -266,7 +292,7 @@
   <!-- BOOKING -->
   <section class="block wrap" id="contrate">
     <div class="sec-head">
-      <div><div class="kicker">Contrate a Dolangue</div><h2>Leve a banda pra sua festa</h2></div>
+      <div class="sec-title"><span class="vinyl-disc vinyl-mini" aria-hidden="true"><span class="vinyl-label"></span><span class="vinyl-hole"></span></span><div><div class="kicker">Contrate a Dolangue</div><h2>Leve a banda pra sua festa</h2></div></div>
       <p>Preencha ao lado e a página monta o pedido prontinho pra você enviar pra banda pelo canal que preferir.</p>
     </div>
     <div class="book-grid">
@@ -369,6 +395,43 @@
   document.getElementById('copyBrief').addEventListener('click',function(){
     copyText(briefText,document.getElementById('briefStatus'),'Pedido copiado! Agora é só colar e enviar.');
   });
+
+  // Vinyl — capa: gira sozinho; arrastar gira com inércia e volta ao giro lento
+  document.addEventListener('visibilitychange',function(){
+    document.documentElement.classList.toggle('vinyl-paused',document.hidden);
+  });
+  (function(){
+    var disc=document.getElementById('heroVinyl');
+    if(!disc)return;
+    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    var angle=0,vel=36,base=36,dragging=false,lastX=0,lastT=0;
+    var prev=performance.now();
+    function clamp(v){return Math.max(-1500,Math.min(1500,v))}
+    function frame(now){
+      var dt=Math.min(.05,(now-prev)/1000);prev=now;
+      if(!dragging){
+        angle+=vel*dt;
+        vel+=(base-vel)*(1-Math.exp(-dt/1.4));
+      }
+      disc.style.transform='rotate('+angle+'deg)';
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+    disc.addEventListener('pointerdown',function(e){
+      dragging=true;lastX=e.clientX;lastT=performance.now();vel=0;
+      try{disc.setPointerCapture(e.pointerId)}catch(err){}
+    });
+    disc.addEventListener('pointermove',function(e){
+      if(!dragging)return;
+      var now=performance.now(),dx=e.clientX-lastX,dt=Math.max(1,now-lastT)/1000;
+      var da=dx*.55;angle+=da;
+      vel=clamp(.72*vel+.28*(da/dt));
+      lastX=e.clientX;lastT=now;
+    });
+    function endDrag(){if(dragging){dragging=false;vel=clamp(vel)}}
+    disc.addEventListener('pointerup',endDrag);
+    disc.addEventListener('pointercancel',endDrag);
+  })();
 })();
 </script>
 </body>
