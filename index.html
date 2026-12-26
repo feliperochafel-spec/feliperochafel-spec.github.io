@@ -106,24 +106,6 @@
   .sound h3{font-size:19px;margin:10px 0 8px;line-height:1.2}
   .sound p{color:var(--muted);line-height:1.6;font-size:14.5px;margin:0}
   .sound .artists{margin-top:12px;font-size:13px;color:#d9d3c6;font-weight:600;line-height:1.5}
-  /* REPERTOIRE */
-  .rep-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
-  .filters{display:flex;gap:8px;flex-wrap:wrap}
-  .fbtn{border:1px solid var(--line2);background:transparent;color:#ddd8cd;border-radius:999px;padding:9px 15px;font-weight:700;font-size:14px;cursor:pointer;min-height:44px}
-  .fbtn[aria-pressed="true"]{background:var(--amber);color:#171106;border-color:var(--amber)}
-  .search{flex:1;min-width:200px}
-  .search input{width:100%;background:var(--panel);border:1px solid var(--line2);color:#fff;border-radius:999px;padding:12px 18px;min-height:48px;outline:none}
-  .search input:focus{border-color:var(--amber)}
-  .rep-grid{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}
-  @media(max-width:900px){.rep-grid{grid-template-columns:1fr}}
-  .song-list{display:grid;gap:8px}
-  .song{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-  .song .info{flex:1;min-width:0}
-  .song strong{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .song span{font-size:13px;color:var(--muted)}
-  .tag{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,176,46,.14);color:var(--amber);border:1px solid rgba(255,176,46,.3);padding:5px 8px;border-radius:999px;white-space:nowrap}
-  @media(max-width:480px){.tag{display:none}}
-  .empty{color:var(--faint);font-size:14px;border:1px dashed var(--line2);border-radius:10px;padding:14px;text-align:center}
   .btn-block{width:100%}
   .btn-outline{background:transparent;color:#fff;border:1px solid var(--line2)}
   .status{font-size:13px;color:var(--amber);min-height:18px;margin-top:8px;font-weight:600}
@@ -169,7 +151,6 @@
     <nav class="nav-links" aria-label="Navegação principal">
       <a href="#show">Próximo show</a>
       <a href="#banda">A banda</a>
-      <a href="#repertorio">Repertório</a>
       <a href="#fotos">Fotos</a>
       <a class="nav-cta" href="#contrate">Contrate</a>
     </nav>
@@ -260,27 +241,6 @@
     </div>
   </section>
 
-  <!-- REPERTOIRE -->
-  <section class="block wrap" id="repertorio">
-    <div class="sec-head">
-      <div><div class="kicker">Repertório</div><h2>O que rola no show</h2></div>
-      <p>Uma seleção das músicas que a Dolangue leva pro palco. Filtre por estilo ou busque pelo nome.</p>
-    </div>
-    <div class="rep-tools">
-      <div class="filters" role="group" aria-label="Filtrar repertório">
-        <button class="fbtn" data-filter="all" aria-pressed="true" type="button">Tudo</button>
-        <button class="fbtn" data-filter="nacional" aria-pressed="false" type="button">Rock nacional</button>
-        <button class="fbtn" data-filter="internacional" aria-pressed="false" type="button">Internacional</button>
-        <button class="fbtn" data-filter="mpb" aria-pressed="false" type="button">MPB &amp; pop</button>
-        <button class="fbtn" data-filter="reggae" aria-pressed="false" type="button">Reggae</button>
-      </div>
-      <div class="search"><input id="songSearch" type="search" placeholder="Buscar música ou artista…" aria-label="Buscar música ou artista"/></div>
-    </div>
-    <div class="rep-grid">
-      <div class="song-list" id="songList"></div>
-    </div>
-  </section>
-
   <!-- GALLERY -->
   <section class="block wrap" id="fotos">
     <div class="sec-head">
@@ -340,7 +300,6 @@
     </div>
     <div style="font-size:14px;line-height:2">
       <a href="#show">Próximo show</a><br/>
-      <a href="#repertorio">Repertório</a><br/>
       <a href="#contrate">Contrate</a>
     </div>
   </div>
@@ -373,59 +332,6 @@
     setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
     document.getElementById('icsStatus').textContent='Pronto! Arquivo da agenda baixado — é só abrir pra salvar o show.';
   });
-
-  // Repertoire
-  var SONGS=[
-    {t:'All My Loving',a:'The Beatles',c:'internacional',label:'Internacional'},
-    {t:'Here Comes the Sun',a:'The Beatles',c:'internacional',label:'Internacional'},
-    {t:'Tempo Perdido',a:'Legião Urbana',c:'nacional',label:'Rock nacional'},
-    {t:'Pais e Filhos',a:'Legião Urbana',c:'nacional',label:'Rock nacional'},
-    {t:'Exagerado',a:'Cazuza / Barão Vermelho',c:'nacional',label:'Rock nacional'},
-    {t:'Meu Erro',a:'Os Paralamas do Sucesso',c:'nacional',label:'Rock nacional'},
-    {t:'Primeiros Erros',a:'Capital Inicial',c:'nacional',label:'Rock nacional'},
-    {t:'Anna Júlia',a:'Los Hermanos',c:'nacional',label:'Rock nacional'},
-    {t:'Sweet Child O\u2019 Mine',a:'Guns N\u2019 Roses',c:'internacional',label:'Internacional'},
-    {t:'Livin\u2019 on a Prayer',a:'Bon Jovi',c:'internacional',label:'Internacional'},
-    {t:'Bohemian Rhapsody',a:'Queen',c:'internacional',label:'Internacional'},
-    {t:'Proud Mary',a:'Creedence Clearwater Revival',c:'internacional',label:'Internacional'},
-    {t:'Oceano',a:'Djavan',c:'mpb',label:'MPB & pop'},
-    {t:'Que Nem Maré',a:'Jorge Vercillo',c:'mpb',label:'MPB & pop'},
-    {t:'Evidências',a:'Chitãozinho & Xororó — versão pop',c:'mpb',label:'MPB & pop'},
-    {t:'Whisky a Go Go',a:'Roupa Nova',c:'mpb',label:'MPB & pop'},
-    {t:'Anunciação',a:'Alceu Valença',c:'mpb',label:'MPB & pop'},
-    {t:'À Francesa',a:'Marina Lima',c:'mpb',label:'MPB & pop'},
-    {t:'Me Namora',a:'Natiruts',c:'reggae',label:'Reggae'},
-    {t:'Quero Ser Feliz Também',a:'Natiruts',c:'reggae',label:'Reggae'},
-    {t:'Fácil',a:'Jota Quest',c:'reggae',label:'Reggae / pop'},
-    {t:'No Woman, No Cry',a:'Bob Marley',c:'reggae',label:'Reggae'}
-  ];
-  var list=document.getElementById('songList');
-  function renderSongs(){
-    var f=document.querySelector('.fbtn[aria-pressed="true"]').dataset.filter;
-    var q=document.getElementById('songSearch').value.trim().toLowerCase();
-    list.innerHTML='';
-    var shown=0;
-    SONGS.forEach(function(s,i){
-      if(f!=='all'&&s.c!==f)return;
-      if(q&&(s.t+' '+s.a).toLowerCase().indexOf(q)===-1)return;
-      shown++;
-      var row=document.createElement('div');row.className='song';
-      row.innerHTML='<div class="info"><strong></strong><span></span></div><span class="tag"></span>';
-      row.querySelector('strong').textContent=s.t;
-      row.querySelector('span').textContent=s.a;
-      row.querySelector('.tag').textContent=s.label;
-      list.appendChild(row);
-    });
-    if(!shown){list.innerHTML='<div class="empty">Nenhuma música encontrada com esse filtro. Tenta outro nome ou limpa a busca.</div>'}
-  }
-  document.querySelectorAll('.fbtn').forEach(function(b){
-    b.addEventListener('click',function(){
-      document.querySelectorAll('.fbtn').forEach(function(x){x.setAttribute('aria-pressed','false')});
-      b.setAttribute('aria-pressed','true');renderSongs();
-    });
-  });
-  document.getElementById('songSearch').addEventListener('input',renderSongs);
-  renderSongs();
 
   function copyText(txt,statusEl,doneMsg){
     function ok(){statusEl.textContent=doneMsg}
