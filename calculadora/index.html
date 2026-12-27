@@ -75,6 +75,7 @@
   <h2>Lista da compra</h2>
   <ul id="lista"></ul>
   <p class="empty" id="vazio">Lista vazia — adicione o primeiro produto.</p>
+  <button class="btn-clear" id="btnSheet" style="margin-bottom:10px;">Gerar planilha (CSV)</button>
   <button class="btn-clear" id="btnClear">Nova compra (limpar lista)</button>
 </div>
 
@@ -195,6 +196,30 @@
     $("nome").value = ""; $("qtd").value = ""; $("preco").value = "";
     $("nome").focus();
     save(); render();
+  });
+  $("btnSheet").addEventListener("click", function () {
+    if (!state.items.length) { alert("A lista está vazia — adicione um produto primeiro."); return; }
+    var n2 = function (v) { return v.toFixed(2).replace(".", ","); };
+    var esc = function (s) { return '"' + String(s).replace(/"/g, '""') + '"'; };
+    var checked = state.items.filter(function (it) { return it.checked; });
+    var sub = checked.reduce(function (s, it) { return s + it.qty * it.price; }, 0);
+    var desc = state.descMode === "pct" ? sub * (num(state.descVal) / 100) : Math.min(num(state.descVal), sub);
+    var lines = ["Produto;Quantidade ou peso;Preço (R$);Total (R$);Marcado"];
+    state.items.forEach(function (it) {
+      lines.push([esc(it.name), n2(it.qty), n2(it.price), n2(it.qty * it.price), it.checked ? "Sim" : "Não"].join(";"));
+    });
+    lines.push("");
+    lines.push("Total dos marcados;;;" + n2(sub) + ";");
+    lines.push("Desconto CredFato;;;" + n2(desc) + ";");
+    lines.push("Total a pagar;;;" + n2(sub - desc) + ";");
+    var blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    var d = new Date();
+    var pad = function (x) { return (x < 10 ? "0" : "") + x; };
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "compra-" + d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + ".csv";
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   });
   $("btnClear").addEventListener("click", function () {
     if (!state.items.length) return;
