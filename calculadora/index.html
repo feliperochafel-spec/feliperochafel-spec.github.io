@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#121212">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Calculadora de Mercado</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #121212; color: #f0f0f0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 16px; max-width: 560px; margin: 0 auto; }
+  h1 { font-size: 1.35rem; margin-bottom: 4px; }
+  .sub { color: #aaa; font-size: .85rem; margin-bottom: 16px; }
+  .card { background: #1e1e1e; border: 1px solid #333; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+  .card h2 { font-size: 1rem; margin-bottom: 10px; color: #ffd54f; }
+  label { display: block; font-size: .8rem; color: #bbb; margin: 8px 0 4px; }
+  input[type="text"], input[type="number"] { width: 100%; background: #2a2a2a; border: 1px solid #444; border-radius: 8px; color: #fff; font-size: 1.05rem; padding: 12px; }
+  .row { display: flex; gap: 10px; }
+  .row > div { flex: 1; }
+  button { cursor: pointer; border: none; border-radius: 10px; font-size: 1.05rem; font-weight: 600; padding: 14px; }
+  .btn-add { background: #ffd54f; color: #111; width: 100%; margin-top: 12px; }
+  .btn-clear { background: #333; color: #eee; width: 100%; }
+  .btn-del { background: transparent; color: #ef5350; font-size: 1.2rem; padding: 6px 10px; }
+  ul { list-style: none; }
+  li.item { display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px solid #2c2c2c; }
+  li.item:last-child { border-bottom: none; }
+  li.item input[type="checkbox"] { width: 26px; height: 26px; accent-color: #ffd54f; flex-shrink: 0; }
+  .item-info { flex: 1; min-width: 0; }
+  .item-name { font-weight: 600; word-break: break-word; }
+  .item-detail { color: #aaa; font-size: .82rem; }
+  .item-total { font-weight: 700; white-space: nowrap; }
+  li.off .item-name, li.off .item-total { color: #777; }
+  .totals { font-size: 1rem; line-height: 1.7; }
+  .totals .grand { font-size: 1.5rem; font-weight: 800; color: #ffd54f; }
+  .totals .disc { color: #81c784; }
+  .bar-row { margin-bottom: 10px; }
+  .bar-head { display: flex; justify-content: space-between; font-size: .88rem; margin-bottom: 4px; }
+  .bar-track { background: #2c2c2c; border-radius: 6px; height: 14px; overflow: hidden; }
+  .bar-fill { background: #ffd54f; height: 100%; border-radius: 6px; }
+  .empty { color: #888; text-align: center; padding: 14px 0; }
+  .toggle { display: flex; gap: 8px; margin-top: 4px; }
+  .toggle button { flex: 1; background: #2a2a2a; color: #ccc; padding: 10px; font-size: .95rem; }
+  .toggle button.on { background: #ffd54f; color: #111; }
+  .over { color: #ef5350; font-weight: 700; }
+  .under { color: #81c784; }
+  .note { color: #888; font-size: .78rem; margin-top: 8px; line-height: 1.4; }
+</style>
+</head>
+<body>
+<h1>🛒 Calculadora de Mercado</h1>
+<p class="sub">Versão do GitHub: a lista fica salva neste aparelho (sem sincronizar com outro celular).</p>
+
+<div class="card">
+  <h2>Adicionar produto</h2>
+  <label for="nome">Produto</label>
+  <input type="text" id="nome" placeholder="Ex.: arroz, banana, carne moída">
+  <div class="row">
+    <div>
+      <label for="qtd">Quantidade ou peso (kg)</label>
+      <input type="number" id="qtd" inputmode="decimal" step="any" min="0" placeholder="1 ou 0,750">
+    </div>
+    <div>
+      <label for="preco">Preço (un. ou kg) R$</label>
+      <input type="number" id="preco" inputmode="decimal" step="any" min="0" placeholder="0,00">
+    </div>
+  </div>
+  <button class="btn-add" id="btnAdd">Adicionar</button>
+</div>
+
+<div class="card">
+  <h2>Lista da compra</h2>
+  <ul id="lista"></ul>
+  <p class="empty" id="vazio">Lista vazia — adicione o primeiro produto.</p>
+  <button class="btn-clear" id="btnClear">Nova compra (limpar lista)</button>
+</div>
+
+<div class="card">
+  <h2>Onde está indo o dinheiro</h2>
+  <div id="grafico"></div>
+  <p class="empty" id="grafVazio">Marque os produtos para ver o ranking.</p>
+</div>
+
+<div class="card">
+  <h2>Desconto do cartão CredFato</h2>
+  <div class="toggle">
+    <button id="modoPct" class="on">% porcentagem</button>
+    <button id="modoFixo">R$ valor fixo</button>
+  </div>
+  <label for="descVal">Desconto</label>
+  <input type="number" id="descVal" inputmode="decimal" step="any" min="0" placeholder="0">
+  <p class="note">No Max, o CredFato dá preço de atacado em qualquer quantidade — o desconto varia por produto. Se você já lança o preço de atacado, deixe o desconto em 0 e use este campo só para promoções.</p>
+  <label for="teto">Teto de gasto (opcional) R$</label>
+  <input type="number" id="teto" inputmode="decimal" step="any" min="0" placeholder="Sem teto">
+</div>
+
+<div class="card totals">
+  <div>Total dos marcados: <span id="tSub">R$ 0,00</span></div>
+  <div class="disc">Desconto CredFato: − <span id="tDesc">R$ 0,00</span></div>
+  <div>Total a pagar</div>
+  <div class="grand" id="tGrand">R$ 0,00</div>
+  <div id="tetoInfo"></div>
+</div>
+
+<script>
+(function () {
+  var KEY = "calcMercadoV1";
+  var state = { items: [], descMode: "pct", descVal: 0, teto: 0 };
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (saved && Array.isArray(saved.items)) state = saved;
+  } catch (e) {}
+
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = function (v) { return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); };
+  var num = function (v) { var n = parseFloat(String(v).replace(",", ".")); return isNaN(n) || n < 0 ? 0 : n; };
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  function render() {
+    var lista = $("lista");
+    lista.innerHTML = "";
+    state.items.forEach(function (it, i) {
+      var li = document.createElement("li");
+      li.className = "item" + (it.checked ? "" : " off");
+      var cb = document.createElement("input");
+      cb.type = "checkbox"; cb.checked = !!it.checked;
+      cb.addEventListener("change", function () { it.checked = cb.checked; save(); render(); });
+      var info = document.createElement("div"); info.className = "item-info";
+      var nm = document.createElement("div"); nm.className = "item-name"; nm.textContent = it.name;
+      var dt = document.createElement("div"); dt.className = "item-detail";
+      dt.textContent = it.qty + " × " + fmt(it.price);
+      info.appendChild(nm); info.appendChild(dt);
+      var tot = document.createElement("div"); tot.className = "item-total"; tot.textContent = fmt(it.qty * it.price);
+      var del = document.createElement("button"); del.className = "btn-del"; del.textContent = "✕";
+      del.addEventListener("click", function () { state.items.splice(i, 1); save(); render(); });
+      li.appendChild(cb); li.appendChild(info); li.appendChild(tot); li.appendChild(del);
+      lista.appendChild(li);
+    });
+    $("vazio").style.display = state.items.length ? "none" : "block";
+
+    var checked = state.items.filter(function (it) { return it.checked; });
+    var sub = checked.reduce(function (s, it) { return s + it.qty * it.price; }, 0);
+    var desc = state.descMode === "pct" ? sub * (num(state.descVal) / 100) : Math.min(num(state.descVal), sub);
+    var grand = sub - desc;
+    $("tSub").textContent = fmt(sub);
+    $("tDesc").textContent = fmt(desc);
+    $("tGrand").textContent = fmt(grand);
+
+    var tetoInfo = $("tetoInfo");
+    if (num(state.teto) > 0) {
+      if (grand > num(state.teto)) {
+        tetoInfo.innerHTML = "Teto de " + fmt(num(state.teto)) + ": <span class='over'>passou " + fmt(grand - num(state.teto)) + "</span>";
+      } else {
+        tetoInfo.innerHTML = "Teto de " + fmt(num(state.teto)) + ": <span class='under'>ainda cabem " + fmt(num(state.teto) - grand) + "</span>";
+      }
+    } else { tetoInfo.innerHTML = ""; }
+
+    var graf = $("grafico");
+    graf.innerHTML = "";
+    var sorted = checked.slice().sort(function (a, b) { return b.qty * b.price - a.qty * a.price; });
+    $("grafVazio").style.display = sorted.length ? "none" : "block";
+    var max = sorted.length ? sorted[0].qty * sorted[0].price : 0;
+    sorted.forEach(function (it) {
+      var v = it.qty * it.price;
+      var row = document.createElement("div"); row.className = "bar-row";
+      var head = document.createElement("div"); head.className = "bar-head";
+      var pct = sub > 0 ? Math.round(v / sub * 100) : 0;
+      head.innerHTML = "<span></span><span>" + fmt(v) + " · " + pct + "%</span>";
+      head.firstChild.textContent = it.name;
+      var track = document.createElement("div"); track.className = "bar-track";
+      var fill = document.createElement("div"); fill.className = "bar-fill";
+      fill.style.width = max > 0 ? (v / max * 100) + "%" : "0%";
+      track.appendChild(fill);
+      row.appendChild(head); row.appendChild(track);
+      graf.appendChild(row);
+    });
+
+    $("modoPct").className = state.descMode === "pct" ? "on" : "";
+    $("modoFixo").className = state.descMode === "fixo" ? "on" : "";
+    if (document.activeElement !== $("descVal")) $("descVal").value = state.descVal || "";
+    if (document.activeElement !== $("teto")) $("teto").value = state.teto || "";
+  }
+
+  $("btnAdd").addEventListener("click", function () {
+    var name = $("nome").value.trim();
+    var qty = num($("qtd").value);
+    var price = num($("preco").value);
+    if (!name) { $("nome").focus(); return; }
+    if (qty <= 0) qty = 1;
+    state.items.push({ name: name, qty: qty, price: price, checked: true });
+    $("nome").value = ""; $("qtd").value = ""; $("preco").value = "";
+    $("nome").focus();
+    save(); render();
+  });
+  $("btnClear").addEventListener("click", function () {
+    if (!state.items.length) return;
+    if (confirm("Limpar a lista e começar uma compra nova? O desconto e o teto ficam salvos.")) {
+      state.items = []; save(); render();
+    }
+  });
+  $("modoPct").addEventListener("click", function () { state.descMode = "pct"; save(); render(); });
+  $("modoFixo").addEventListener("click", function () { state.descMode = "fixo"; save(); render(); });
+  $("descVal").addEventListener("input", function () { state.descVal = num($("descVal").value); save(); render(); });
+  $("teto").addEventListener("input", function () { state.teto = num($("teto").value); save(); render(); });
+
+  render();
+})();
+</script>
+</body>
+</html>
